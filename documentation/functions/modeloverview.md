@@ -49,7 +49,7 @@ A dataset of the class `drEEMdataset` that passes the validation function `tbx.v
 | Column | Content |
 |---|---|
 | `f` | number of components (the index in `data.models`) |
-| `status` | split-half validation: `validated`, `not validated` or `not yet validated` |
+| `status` | split-half validation: `validated`, `not validated` or `not yet validated`; PCA: `Model fitted` |
 | `percentExplained` | variance explained by the model (%) |
 | `error` | sum of squared residuals of the best start |
 | `core` | core consistency (%); `NaN` for PCA |

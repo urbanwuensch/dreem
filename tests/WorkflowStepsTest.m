@@ -2,8 +2,31 @@ classdef WorkflowStepsTest < DreemTestCase
     % alignsamples, associatemetadata and addcomment: the steps every import tutorial
     % runs. Small synthetic datasets; each sample's EEM is constant and equals the
     % number in its name (S03 -> 3), so rows can be traced through reordering.
+    % Also: ifecorrection warns when absorbance does not cover the EEM (tutorial data).
 
     methods (Test)
+        %% ifecorrection: wavelengths without absorbance are deleted, with a warning
+        function ifeWarnsWhenAbsorbanceEndsEarly(tc)
+            S = tutorialSamples(tc);
+            tc.assumeLessThan(max(S.absWave), max(S.Em), "tutorial absorbance now covers the EEM")
+            A = drEEMtoolbox.processabsorbance(S,correctBase=true,baseWave=600, ...
+                extrapolate=false,zero=false,plot=false);
+            I = tc.verifyWarning(@() drEEMtoolbox.ifecorrection(A,plot=false), "drEEM:ifeTrimmed");
+            tc.verifyLessThanOrEqual(max(I.Em), max(A.absWave))
+            tc.verifyLessThan(numel(I.Em), numel(A.Em))
+        end
+
+        function ifeSilentAfterExtrapolation(tc)
+            S = tutorialSamples(tc);
+            A = drEEMtoolbox.processabsorbance(S,correctBase=true,baseWave=600, ...
+                extrapolate=true,zero=false,plot=false);
+            tc.assumeGreaterThanOrEqual(max(A.absWave), max(A.Em), "extrapolation did not reach the end of Em")
+            tc.assumeLessThanOrEqual(min(A.absWave), min([A.Em; A.Ex]), "absorbance starts after the EEM")
+            I = tc.verifyWarningFree(@() drEEMtoolbox.ifecorrection(A,plot=false));
+            tc.verifyEqual(I.Em, A.Em)
+            tc.verifyEqual(I.Ex, A.Ex)
+        end
+
         %% alignsamples
         function alignKeepsOnlyCommonSamplesInSameOrder(tc)
             a = named(["S01","S02","S03","S04"]);
@@ -118,6 +141,11 @@ classdef WorkflowStepsTest < DreemTestCase
             tc.verifyError(@() drEEMtoolbox.addcomment(named(["S01","S02"]),"lost"), ?MException)
         end
     end
+end
+
+function S = tutorialSamples(tc)
+L = load(fullfile(tc.RepoRoot,"toolbox","examples","tutorial_01_imported.mat"),"samples");
+S = L.samples;
 end
 
 function d = named(names)

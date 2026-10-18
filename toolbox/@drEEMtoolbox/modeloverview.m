@@ -33,7 +33,7 @@ overview=table;
 for j=1:numel(fs)
     row=[table(fs(j),'VariableNames',"f"), drEEMmodel.convert2table(data.models(fs(j)))];
     row=removevars(row,["loads","leverages","sse","componentContribution"]);
-    % text of different length (e.g. "PCA" vs "PARAFAC") can only be stacked as string
+    % text of different length ("e.g. "nway" vs "parafac3w" can only be stacked as string
     row=convertvars(row,@ischar,"string");
     overview=[overview;row]; %#ok<AGROW>
 end

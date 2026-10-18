@@ -72,10 +72,11 @@ code change usually means the change affects results further down the processing
 | `ProcessingRegressionTest` | ~40 option combinations of the processing methods, compared with stored fingerprints |
 | `FittingTest` | PARAFAC, split validation, Fmax, OpenFluor export + `projectmodel`, PCA, on synthetic data with a known 3-component structure |
 | `OpticalIndicesTest` | `fitslopes` (known slope) and `pickpeaks` (constant EEMs) |
-| `ExportTest` | `exportresults`, `export2zip`, `export2openfluor`: files complete, exported values equal the dataset |
+| `ExportTest` | `exportresults`, `export2zip`, `export2openfluor`: files complete, exported values equal the dataset. The model overview sheet comes from `modeloverview`, so a change there shows up here |
 | `TutorialDataTest` | shipped tutorial `.mat` files validate; the processing chain reproduces `tutorial_01_processed.mat` |
 | `UpdateCheckTest` | `updatecheck` never errors (offline, invalid record, unexpected response), decides correctly for newer/same/older versions, and the published Zenodo version has a `.mltbx` and a plain version number |
 | `DiagnosticPlotTest` | diagnostic mode and `plot=true` of the processing methods run and open figures (smoke test) |
+| `ModelOverviewTest` | `modeloverview`: one row per fitted model, expected columns, values equal `data.models(f)`, status follows `fitsplits`, models fitted with different settings stack, PCA (`fitpca` replaces all models), the `exportresults` overview sheet matches |
 | `DatasetDisplayTest` | displaying a `drEEMdataset` shows the summary (`displayScalarObject`): ranges, missing share, status, models; never the `summary not available` fallback; arrays keep the default display |
 | `BatchModeTest` | with batch mode simulated (`drEEMtoolbox.isinteractive(false)`), calls that wait for a person raise `drEEM:needsInteractiveSession` and diagnostic modes return. New `uiwait`/`waitfor`/dialog calls need a `drEEMtoolbox.requireinteractive` guard and a test here |
 | `WorkflowStepsTest` | `alignsamples`, `associatemetadata`, `addcomment` |

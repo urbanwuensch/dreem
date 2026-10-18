@@ -111,6 +111,8 @@ agents can read it without a GUI:
 (core consistency), `m.percentUnconverged` (share of starts that hit `maxIteration`),
 `m.componentContribution`, `m.status` (validation verdict), plus the fit settings
 (`starts`, `convergence`, `constraints`).
+`tbx.modeloverview(samples)` returns these statistics and settings for all fitted models as a
+table, one row per model (the same table as the model overview sheet of `exportresults`).
 
 ## Importing data
 
@@ -222,7 +224,9 @@ archive (which contains the full history) lets anyone reconstruct the analysis.
   in one sample) and fix it with `subdataset`/`zapnoise`. Don't settle for the last
   "clean-looking" model. Log every change with `addcomment`.
 - **Choosing the number of components** weighs several lines of evidence. Present them;
-  the user decides:
+  the user decides. `tbx.modeloverview(samples)` gives the numbers (core, explained variance,
+  unconverged share, validation status) for all models at once; the rest needs the loadings,
+  scores and residuals:
   - core consistency (`m.core`) stays high, then drops
   - explained variance (`m.percentExplained`) stops improving meaningfully
   - loadings are smooth and spectrally plausible, not noisy or rising sharply toward the UV
@@ -261,7 +265,7 @@ archive (which contains the full history) lets anyone reconstruct the analysis.
 The sample set and every removal with its reason; the `status` of the final dataset; Ex/Em
 ranges and trimming; scatter settings and who chose them; for each candidate number of
 components the explained variance, core consistency, unconverged share and
-`models(N).status`; outliers found; and the citation. Keep conclusions at the strength the
+`models(N).status` (the output of `tbx.modeloverview(samples)`); outliers found; and the citation. Keep conclusions at the strength the
 evidence supports.
 
 ## Getting more help
