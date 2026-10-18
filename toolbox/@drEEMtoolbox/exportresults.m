@@ -140,29 +140,11 @@ warning on
 disp('    Finished spreadsheet: Peaks & indicies')
 
 % Export models overview
-mover=table;
-mover.('# of components')=fs(1);
-mover=[mover , drEEMmodel.convert2table(data.models(fs(1)))];
-mover.loads=[];mover.leverages=[];mover.sse=[];mover.componentContribution=[];
-mover.status=string(mover.status);
-if fs(1)==f
-    mover.("selected for export")="yes";
-else
-    mover.("selected for export")="no";
-end
-for j=2:numel(fs)
-    mhere=table;
-    mhere.('# of components')=fs(j);
-    mhere=[mhere , drEEMmodel.convert2table(data.models(fs(j)))];
-    mhere.loads=[];mhere.leverages=[];mhere.sse=[];mhere.componentContribution=[];
-    mhere.status=string(mhere.status);
-    if fs(j)==f
-        mhere.("selected for export")="yes";
-    else
-        mhere.("selected for export")="no";
-    end
-    mover=[mover;mhere];
-end
+mover=drEEMtoolbox.modeloverview(data);
+mover.("selected for export")=repmat("no",height(mover),1);
+mover.("selected for export")(mover.f==f)="yes";
+mover=renamevars(mover,"f","# of components");
+
 if matches(data.models(f).modelName,'PARAFAC')
     writetable(mover,filename,"FileType","spreadsheet",...
         "WriteMode","overwritesheet","Sheet",'PARAFAC model overview')

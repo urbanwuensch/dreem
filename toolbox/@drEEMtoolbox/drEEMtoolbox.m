@@ -282,10 +282,8 @@ classdef drEEMtoolbox < handle
         % Data export
         export2openfluor(data, f, filename)
         export2zip(data,filename)
-        %export2netcdf(data,filename)
         exportresults(data,f,filename)
-        %fhandle = reportresidualanalysis(data,ftarget,mdfield)
-        
+        overview = modeloverview(data)        
 
         % Visualization (incl. app workarounds)
         viewspectralvariance(data,options)
