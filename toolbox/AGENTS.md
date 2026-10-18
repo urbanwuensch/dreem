@@ -99,6 +99,10 @@ Data live in a `drEEMdataset` (value class). Key fields:
 | `split` | sub-datasets created by `splitdataset` for validation |
 
 Check consistency at any time with `tbx.validatedataset(samples)`.
+`disp(samples)` (or `samples` without semicolon) prints a summary: sample count, Ex/Em and
+absorbance ranges, share of missing values, blanks, metadata columns, the full status, models
+with their validation status, and the last processing step. Print it after each major step;
+`details(samples)` lists all properties.
 
 A `drEEMmodel` (`m = samples.models(f)`) holds what the `viewmodels` app shows, so
 agents can read it without a GUI:
@@ -191,7 +195,8 @@ archive (which contains the full history) lets anyone reconstruct the analysis.
 ## Processing: things the methods do on their own
 
 - `ifecorrection` **deletes EEM wavelengths not covered by the absorbance spectra**
-  (logged as an automatic `subdataset`). To avoid this for CDOM-type data, run
+  (logged as an automatic `subdataset`, warning `drEEM:ifeTrimmed`). NaN gaps from very
+  high absorbance give the warning `drEEM:ifeNaN`. To avoid this for CDOM-type data, run
   `processabsorbance(..., extrapolate=true)` first; better still, measure absorbance
   across the full EEM range.
 - `ifecorrection` sets correction factors to NaN where absorbance > 2 per cm, which leaves

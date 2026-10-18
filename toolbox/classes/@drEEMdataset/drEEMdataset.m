@@ -1,4 +1,4 @@
-classdef drEEMdataset
+classdef drEEMdataset < matlab.mixin.CustomDisplay
 % <a href = "matlab:doc dreemdataset">Documentation of the drEEM toolbox</a>
 %
 % <strong>EXAMPLE(S)</strong>
@@ -70,6 +70,19 @@ classdef drEEMdataset
         function tf = get.hasFluorescence(data),      tf = ~isempty(data.X);               end
         function tf = get.hasAbsorbance(data),        tf = ~isempty(data.abs);             end
         function tf = get.hasSupplementarySpectra(data), tf = ~isempty(data.suppSpectraAxis); end
+    end
+
+    methods (Access = protected)
+        function displayScalarObject(data)
+            % Compact summary when a dataset is displayed (no semicolon, disp)
+            try
+                fprintf('%s\n', strjoin(summaryLines(data), newline))
+            catch ME
+                % a half-built dataset must never break the display
+                fprintf('  (summary not available: %s)\n', ME.message)
+                displayScalarObject@matlab.mixin.CustomDisplay(data)
+            end
+        end
     end
     
 
@@ -646,4 +659,61 @@ classdef drEEMdataset
 
     
 
+end
+
+
+function L = summaryLines(data)
+L = sprintf("  drEEMdataset with %d samples", data.nSample);
+if data.hasFluorescence
+    L(end+1) = sprintf("    EEMs        Ex %s  x  Em %s, %.1f%% missing", ...
+        waverange(data.Ex), waverange(data.Em), 100*mean(isnan(data.X),"all"));
+else
+    L(end+1) = "    EEMs        none";
+end
+L(end+1) = "    absorbance  " + waverange(data.absWave);
+blanks = ["EEMs","absorbance"];
+blanks = blanks([~isempty(data.XBlank), ~isempty(data.absBlank)]);
+if ~isempty(blanks)
+    L(end+1) = "    blanks      " + strjoin(blanks, ", ");
+end
+if width(data.metadata) > 0
+    names = string(data.metadata.Properties.VariableNames);
+    more = "";
+    if numel(names) > 6, more = ", ..."; end
+    L(end+1) = sprintf("    metadata    %d columns: %s%s", numel(names), ...
+        strjoin(names(1:min(6,end)), ", "), more);
+end
+w = warning("off","all");               % getCurrent warns (see importeems)
+[values,names] = drEEMstatus.getCurrent(data.status);
+warning(w)
+names = string(names);
+nameWidth = max(strlength(names));
+for k = 1:numel(names)
+    label = "    status      ";
+    if k > 1, label = "                "; end
+    L(end+1) = label + pad(names(k),nameWidth) + "  " + values{k}; %#ok<AGROW>
+end
+f = drEEMdataset.modelsWithContent(data);
+if ~isempty(f)
+    m = string(arrayfun(@(k) sprintf("%s %d (%s)", data.models(k).modelName, k, ...
+        data.models(k).status), f, UniformOutput=false));
+    L(end+1) = "    models      " + strjoin(m(:)', ", ");
+end
+if ~isempty(data.split)
+    L(end+1) = sprintf("    splits      %d", numel(data.split));
+end
+if ~isempty(data.history)
+    last = data.history(end);
+    L(end+1) = sprintf("    history     %d steps, last: %s (%s)", numel(data.history), ...
+        last.fname, string(last.timestamp, "yyyy-MM-dd HH:mm"));
+end
+L(end+1) = "    details(...) lists all properties";
+end
+
+function t = waverange(w)
+if isempty(w)
+    t = "none";
+else
+    t = sprintf("%g-%g nm (%d)", min(w), max(w), numel(w));
+end
 end
